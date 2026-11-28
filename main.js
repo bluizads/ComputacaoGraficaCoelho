@@ -9,6 +9,7 @@ import textureFragShader from './src/shaders/phong-texture.frag.js';
 import { createFloorGeometry } from './src/scene/floor.js';
 import { loadPly } from './src/geometry/load-ply.js';
 import { createBunnyGeometry, createBunnyModelMatrix } from './src/scene/bunny.js';
+import { createTableGeometry } from "./src/scene/table.js";
 
 const CANVAS_WIDTH = 1024;
 const CANVAS_HEIGHT = 768;
@@ -57,7 +58,7 @@ class Scene {
             magFilter: 'linear',
             minFilter: 'linear',
         });
-
+        
         this.objects.push(new Renderable(gpu, this.texturedProgram, createFloorGeometry({ repeat: 4 }), {
             name: 'chao',
             modelMatrix: createIdentityMat4(),
@@ -65,22 +66,38 @@ class Scene {
             baseColor: [1, 1, 1, 1],              // nao usado: o albedo vem da textura
             texture: floorTexture,
             sampler: floorSampler,
-}));
-
+        }));
+        
         const bunnyGeometry = createBunnyGeometry(bunnyPly.coords, bunnyPly.indices);
-
+        
         this.objects.push(new Renderable(gpu, this.solidProgram, bunnyGeometry, {
             name: 'coelho',
             modelMatrix: createBunnyModelMatrix(bunnyGeometry.bounds),
             material: [0.25, 0.85, 0.25, 48.0],   // ks baixo: brilho especular discreto
             baseColor: [0.92, 0.90, 0.86, 1.0],   // cor solida clara
         }));
+        
+        const tableGeometry = createTableGeometry();
+
+        const table = new Renderable(
+            gpu,
+            this.solidProgram,
+            tableGeometry,
+            {
+                name: 'mesa',
+                modelMatrix: createIdentityMat4(),
+                material: [0.25, 0.85, 0.2, 32],
+                baseColor: [0.1, 0.3, 0.9, 1.0]
+            }
+        );
+
+        this.objects.push(table);
     }
 
     draw(gpu) {
         const view = this.camera.getViewMatrix();
         const projection = this.camera.getProjectionMatrix(CANVAS_WIDTH / CANVAS_HEIGHT);
-
+        
         for (const object of this.objects) {
             object.draw(gpu, view, projection, this.lights);
         }
