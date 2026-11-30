@@ -251,7 +251,7 @@ export function calculateNormal(x, y, z) {
 
     const dx = (implicitFunction(x + h, y, z) - implicitFunction(x - h, y, z)) / (2 * h);
 
-    const dy = (implicitFunction(x, y - h, z) - implicitFunction(x, y + h, z)) / (2 * h);
+    const dy = (implicitFunction(x, y + h, z) - implicitFunction(x, y - h, z)) / (2 * h);
 
     const dz = (implicitFunction(x, y, z + h) - implicitFunction(x, y, z - h)) / (2 * h);
 
