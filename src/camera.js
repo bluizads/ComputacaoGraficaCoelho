@@ -1,5 +1,10 @@
 import { createLookAtMat4, createPerspectiveMat4 } from '../lib/utils.js';
 
+const PITCH_MIN = 0.05;
+const PITCH_MAX = Math.PI / 2 - 0.05;
+const ZOOM_SPEED = 0.001;
+const ROTATE_SPEED = 0.005;
+
 export class Camera {
     constructor(canvas, options = {}) {
         const {
@@ -25,10 +30,43 @@ export class Camera {
         this.near = near;
         this.far = far;
 
-        // PESSOA C: registrar aqui os listeners de 'wheel' (zoom) e de
-        // mousedown/mousemove/mouseup (orbita). Basta alterar
-        // this.distance, this.yaw e this.pitch — a conta ja esta feita
-        // no getViewMatrix() e nao precisa mudar.
+        canvas.addEventListener('wheel', (event) => {
+            event.preventDefault(); //para nao rolar a pagina junto
+
+            const delta = event.deltaMode === 1 ? event.deltaY * 33 : event.deltaY;
+
+            this.distance = this.#clamp(
+                this.distance * Math.exp(delta * ZOOM_SPEED),
+                this.minDistance,
+                this.maxDistance,
+            );
+        }, { passive: false });
+
+        let dragging = false;
+
+        canvas.style.touchAction = 'none';
+
+        canvas.addEventListener('pointerdown', (event) => {
+            dragging = true;
+            canvas.setPointerCapture(event.pointerId);
+        });
+        canvas.addEventListener('pointerup', () => { dragging = false; });
+        canvas.addEventListener('pointercancel', () => { dragging = false; });
+        canvas.addEventListener('pointermove', (event) => {
+            if (!dragging) {
+                return;
+            }
+            this.yaw -= event.movementX * ROTATE_SPEED;
+            this.pitch = this.#clamp(
+                this.pitch + event.movementY * ROTATE_SPEED,
+                PITCH_MIN,
+                PITCH_MAX,
+            );
+        });
+    }
+
+    #clamp(value, min, max) {
+        return Math.min(max, Math.max(min, value));
     }
 
     getViewMatrix() {
